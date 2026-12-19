@@ -4,6 +4,11 @@
 
 **Live demo:** https://gate-craft-lite.vercel.app/
 
+## Screenshots
+
+I created a `screenshots/` folder in this repository and uploaded all project screenshots there (dashboard, search, filter and jump to latest).
+
+
 ## Contents
 
 - [Features](#features)
@@ -215,10 +220,10 @@ The next gate or wire created after an import therefore always receives an id la
 
 ```
 gatecraft-lite/
-├── index.html     markup: toolbar, palette, board, panels, modal
-├── style.css      neumorphic theme, gradient-mesh background, board styling
-├── script.js      component table, state, tick engine, rendering, persistence
-├── screenshots/   images used in this README
+├── index.html   
+├── style.css      
+├── script.js     
+├── screenshots/   
 ```
 
 ## Known limitations
