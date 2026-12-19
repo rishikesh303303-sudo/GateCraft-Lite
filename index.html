@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GateCraft Lite</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar" id="topbar">
+  <div class="brand"><svg viewBox="0 0 24 24" class="logo"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+    <b>GateCraft <span>Lite</span></b><i>Build • Simulate • Learn</i></div>
+  <div class="badge ok" id="save-badge"><u></u><span id="save-text">Saved to localStorage</span></div>
+</header>
+
+<nav class="bar tools" id="toolbar">
+  <button id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+  <button id="btn-redo" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+  <button id="btn-play" class="primary" title="Play (Space)">▶ Play</button>
+  <button id="btn-pause" title="Pause (Space)">❚❚ Pause</button>
+  <button id="btn-step" title="Single step">⏭ Step</button>
+  <button id="btn-reset" title="Reset simulation">⟳ Reset</button>
+  <span class="sep"></span>
+  <label class="speed">Tick Speed:<input type="range" id="speed" min="1" max="20" value="5" title="Ticks per second"><output id="speed-label">5 ticks/sec</output></label>
+  <span class="sep"></span>
+  <span class="tickbox">Tick: <b id="tick-count">0</b></span>
+  <span class="badge" id="run-badge"><u></u><span id="run-text">Paused</span></span>
+  <button id="btn-export" title="Download circuit as JSON">⭳ Export JSON</button>
+  <button id="btn-import" title="Load circuit from JSON file">⭱ Import JSON</button>
+  <input type="file" id="file-input" accept=".json,application/json" hidden>
+  <button id="btn-clear" class="danger" title="Clear the whole board">🗑 Clear Board</button>
+</nav>
+
+<aside class="panel" id="palette">
+  <h2>Component Palette</h2>
+  <input type="search" id="search" placeholder="Search gates, e.g. NAND, adder, flip-flop" aria-label="Search components" title="Search components">
+  <div id="comp-list"></div>
+  <button id="btn-more" title="Show all gates and blocks">Load more</button>
+  <h3>★ Presets</h3>
+  <button class="preset blue" data-preset="sr" title="Two cross-coupled NOR gates">Load SR-Latch</button>
+  <button class="preset blue" data-preset="half" title="XOR + AND half adder">Load Half Adder</button>
+  <button class="preset blue" data-preset="full" title="Two half adders + OR">Load Full Adder</button>
+  <button class="preset" data-preset="clock" title="Clock pulse blinking an LED">Load Clock Demo</button>
+  <button class="preset" id="btn-clear2" title="Clear the whole board">⟲ Clear Board</button>
+  <button class="comp bonus" data-type="CLOCK" title="Add Clock Pulse (bonus)"><em>Bonus</em><svg viewBox="0 0 48 32"><path d="M4 24h8V8h12v16h12V8h8"/></svg><span><b>Clock Pulse</b><small>Clock Generator</small></span></button>
+</aside>
+
+<main id="stage">
+  <div id="scroll"><svg id="workspace" width="1600" height="1000" viewBox="0 0 1600 1000">
+    <defs>
+      <pattern id="small" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" class="gl"/></pattern>
+      <pattern id="big" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#small)"/><path d="M100 0H0V100" class="gl2"/></pattern>
+    </defs>
+    <g id="grid-layer"><rect width="1600" height="1000" fill="url(#big)"/></g>
+    <g id="wires-layer"></g><g id="gates-layer"></g><g id="temp-wire-layer"><path id="temp-wire" d=""/></g>
+  </svg></div>
+  <div class="legend"><span><u class="d1"></u>HIGH (1)</span><span><u class="d0"></u>LOW (0)</span></div>
+  <div id="wire-hint" hidden>Click to delete wire</div>
+</main>
+
+<section class="panel" id="timing">
+  <h2 id="timing-head">Timing Diagram <span id="timing-arrow">⌃</span></h2>
+  <div id="timing-body"><canvas id="timing-canvas" width="1000" height="90"></canvas></div>
+</section>
+
+<aside class="panel" id="props">
+  <h2>ⓘ Properties</h2>
+  <div class="card" id="props-card">
+    <p class="empty" id="props-empty">Nothing selected. Click a component to inspect it.</p>
+    <div id="props-info" hidden>
+      <h4>Selected Gate:</h4>
+      <dl><dt>ID:</dt><dd id="p-id"></dd><dt>Type:</dt><dd id="p-type"></dd><dt>Position:</dt><dd id="p-pos"></dd></dl>
+      <hr><dl id="p-pins"></dl>
+      <button id="btn-delete" class="danger wide" title="Delete selected (Delete)">🗑 Delete Selected</button>
+      <small class="center">(Press Delete)</small>
+    </div>
+  </div>
+  <div class="card shortcuts"><h4>⌨ Shortcuts</h4><ul>
+    <li><b>Delete</b> = Remove</li><li>Click output pin then input pin = Wire</li><li>Click wire = Delete wire</li><li><b>Space</b> = Play/Pause</li><li><b>Esc</b> = Cancel wiring</li></ul></div>
+</aside>
+
+<footer class="bar" id="status">
+  <span>▮ Tick: <b id="s-tick">0</b></span><span>▷ Gate Count: <b id="s-gates">0</b></span><span>⛓ Wire Count: <b id="s-wires">0</b></span>
+  <span>⚙ Mode: <b id="s-mode">Select</b></span><span class="tip" id="s-tip">💡 Tip: Click a component to select it. Press Delete to remove.</span>
+</footer>
+
+<div id="modal" class="overlay" hidden><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <button class="x" id="m-x" title="Close">✕</button><div class="warn">⚠</div>
+  <div><h3 id="m-title">Clear Board?</h3><p>Are you sure you want to clear the entire board?</p>
+  <div class="row"><button id="m-cancel">Cancel</button><button id="m-ok" class="danger">Clear</button></div></div></div></div>
+<script src="script.js"></script>
+</body>
+</html>
